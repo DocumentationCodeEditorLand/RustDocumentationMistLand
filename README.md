@@ -1,15 +1,15 @@
-***
+# Mist - Rust documentation
 
-## Shim Compatibility
+The generated `rustdoc` tree for the `Mist` Element of
+[Land](https://github.com/CodeEditorLand/Land), published as its API reference.
 
-| 🟠 Low-Level Shim                              | 🔵 Coverage Shim                   |
-| ---------------------------------------------- | ---------------------------------- |
-| Tier: `TierShim=Own\|Preempt`                  | Tier: `TierShim=Proxy\|Replace`    |
-| Engine prototype hooks                         | Service routing + audit            |
-| Error, Emitter, Cancel, Dispose, Async, Timing | IPC SwallowMap, DI proxy, AuditLog |
+`doc/` is generated output: do not edit it by hand. Regenerate it from the Land
+tree, where the crate lives:
 
-> This Element supports the Land deep-shim interception system. The shim
-> intercepts VS Code engine events at both the JavaScript prototype level (🟠
-> orange) and the application service level (🔵 blue). Gated behind `TierShim`
-> env var (default: `None` - zero overhead). See the
-> [Shim documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Shim.md).
+```bash
+Maintain Documentation Render --Only Mist
+```
+
+`doc/_headers` is the Cloudflare Pages policy that lets `editor.land` embed this
+tree. It is written from `Element/Maintain/Source/Documentation/_headers`, which
+is the file to edit.
