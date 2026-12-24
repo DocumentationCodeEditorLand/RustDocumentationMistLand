@@ -11,5 +11,5 @@ Maintain Documentation Render --Only Mist
 ```
 
 `doc/_headers` is the Cloudflare Pages policy that lets `editor.land` embed this
-tree. It is written from `Element/Maintain/Source/Documentation/_headers`, which
+tree. It is written from `Element/Maintain/Configuration/Source/Documentation/_headers`, which
 is the file to edit.
