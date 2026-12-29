@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Mist::Library: private DNS for local-first networking"><title>Mist - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-929047c3.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="Mist" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (bd0fb336e 2026-12-21)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-05fad80c.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="../crates.js"></script><script defer src="../static.files/main-a32527b5.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc mod crate"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Crate Mist</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../Mist/index.html">Mist</a><span class="version">0.0.1</span></h2></div><div class="sidebar-elems"><ul class="block"><li><a id="all-types" href="all.html">All Items</a></li></ul><section id="rustdoc-toc"><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#mistlibrary-private-dns-for-local-first-networking" title="Mist::Library: private DNS for local-first networking">Mist::Library: private DNS for local-first networking</a><ul><li><a href="#contract" title="Contract">Contract</a></li><li><a href="#limits" title="Limits">Limits</a></li></ul></li></ul><h3><a href="#modules">Crate Items</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li></ul></section><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1>Crate <span>Mist</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/Mist/Library.rs.html#1-93">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="mistlibrary-private-dns-for-local-first-networking"><a class="doc-anchor" href="#mistlibrary-private-dns-for-local-first-networking">§</a>Mist::Library: private DNS for local-first networking</h2><h3 id="contract"><a class="doc-anchor" href="#contract">§</a>Contract</h3>
+<ul>
+<li>Crate root: declares <code>Template</code> (<code>#[macro_use]</code>), <code>Assembly</code>, <code>Boundary</code>
+and <code>Function</code> always; <code>Function</code> carries the crate-root entry points
+(<code>Function::Port::Fn</code>, <code>Function::Start::Fn</code>, <code>Function::Enabled::Fn</code>,
+<code>Function::Enabled_Value::Fn</code>, <code>Function::DeliverStartupReport::Fn</code>,
+<code>Function::DNSPort::Const</code>); the <code>DNS</code> feature adds <code>Server</code>, <code>Zone</code>,
+<code>Resolver</code>, <code>ForwardSecurity</code> and the <code>#[cfg(test)]</code> module <code>Test</code>; the
+<code>WebSocket</code> feature adds the <code>WebSocket</code> transport.</li>
+<li><code>Function::Start::Fn(&lt;PreferredPort&gt;) -&gt; Result&lt;u16&gt;</code>: refuses unless
+<code>Function::Enabled::Fn</code> holds (<code>MistDNS=Enabled</code> in the runtime
+environment), then binds UDP on <code>127.0.0.1:&lt;PreferredPort&gt;</code> (falls back to
+an OS-assigned ephemeral port), binds TCP on the same port, builds the
+catalog through <code>Server::Build::Fn</code>, spawns the server on a detached
+thread, sets <code>Function::DNSPort::Const</code> and returns the bound port.</li>
+<li><code>Function::Port::Fn() -&gt; u16</code>: the bound port, or <code>0</code> before start (and
+always <code>0</code> without the <code>DNS</code> feature).</li>
+<li><code>Function::Enabled::Fn() -&gt; bool</code>: reads <code>MistDNS</code> (runtime env first,
+then the compile-time value) and accepts <code>Enabled</code>, <code>1</code>, <code>true</code> or <code>On</code>.</li>
+<li><code>MUST NOT</code> start twice: a second <code>Function::Start::Fn</code> returns <code>Err</code>
+(mechanism: <code>match DNSPort::Const.get()</code> + <code>Result</code>).</li>
+<li><code>MUST</code> report success only after both sockets are registered:
+<code>Function::Start::Fn</code> blocks on <code>Receiver::recv</code> and returns <code>Err</code> on bind
+failure, port <code>0</code>, a build failure, or a sender dropped before reporting
+(mechanism: <code>mpsc</code> channel + <code>Result</code>).</li>
+<li><code>Function::DeliverStartupReport::Fn</code> logs an undeliverable report when the
+start receiver is gone (mechanism: <code>match Sender.send</code>).</li>
+</ul>
+<h3 id="limits"><a class="doc-anchor" href="#limits">§</a>Limits</h3>
+<ul>
+<li>Without the <code>DNS</code> feature no DNS server, hickory dependency or zone
+handler is compiled; the feature is off by default and meant for tests and
+opt-in dev runs.</li>
+<li><code>Function::DNSPort::Const</code> is process-wide and write-once; the detached
+server has no shutdown handle and ends only with the process.</li>
+<li>The preferred port is a request, not a guarantee: the OS may assign
+another port, and the returned value is the bound one.</li>
+</ul>
+<p>Because: the server runs on a detached thread that reports the real bound
+port over a channel, so start can never advertise success for an unbound
+socket.</p>
+</div></details><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="Assembly/index.html" title="mod Mist::Assembly">Assembly</a></dt><dd>Mist::Assembly: the Mist Element’s Composite assembly</dd><dt><a class="mod" href="Boundary/index.html" title="mod Mist::Boundary">Boundary</a></dt><dd>The product-plane boundary gate.</dd><dt><a class="mod" href="Function/index.html" title="mod Mist::Function">Function</a></dt><dd>Crate-root DNS entry points and the process-wide port cell.</dd><dt><a class="mod" href="Template/index.html" title="mod Mist::Template">Template</a></dt><dd>Template: Mist’s local lexemes</dd></dl></section></div></main></body></html>
