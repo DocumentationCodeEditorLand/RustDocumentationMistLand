@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"type":["Type"]};
+window.SIDEBAR_ITEMS = {"type":["BoundarySummaryType"]};
