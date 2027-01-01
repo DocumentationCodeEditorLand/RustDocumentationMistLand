@@ -1,4 +1,4 @@
-# [Mist][Mist] 🌫️ - Rust documentation
+# [`Mist`][Mist] 🌫️ - Rust documentation
 
 The generated `rustdoc` tree for the [`Mist`][Mist] 🌫️ Element of
 [Land][Land] 🏞️, published as its API reference.
